@@ -25,22 +25,51 @@ import {
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [heroVideoStarted, setHeroVideoStarted] = useState(false);
-  const [heroVideoWarm, setHeroVideoWarm] = useState(false);
+  const [heroPreload, setHeroPreload] = useState<'none' | 'metadata' | 'auto'>('none');
   const heroVideoRef = React.useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const warm = () => setHeroVideoWarm(true);
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(warm, { timeout: 600 });
-      return () => window.cancelIdleCallback(id);
+    // Stage 1: warm only the tiny moov header right after paint so playback starts instantly without stealing bandwidth
+    const warmMetadata = () => setHeroPreload((prev) => (prev === 'none' ? 'metadata' : prev));
+    const idleId =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(warmMetadata, { timeout: 350 })
+        : globalThis.setTimeout(warmMetadata, 120);
+
+    // Stage 2: pre-buffer first seconds silently after window.load + settle, unless user enabled Data Saver / 2G
+    let bufferTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleBuffer = () => {
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') return;
+      bufferTimer = globalThis.setTimeout(() => {
+        setHeroPreload('auto');
+      }, 1400);
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleBuffer();
+    } else {
+      window.addEventListener('load', scheduleBuffer, { once: true });
     }
-    const timer = globalThis.setTimeout(warm, 250);
-    return () => globalThis.clearTimeout(timer);
+
+    return () => {
+      if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
+        window.cancelIdleCallback(idleId);
+      } else {
+        globalThis.clearTimeout(idleId as ReturnType<typeof setTimeout>);
+      }
+      if (bufferTimer) globalThis.clearTimeout(bufferTimer);
+      window.removeEventListener('load', scheduleBuffer);
+    };
   }, []);
+
+  const warmHeroBufferNow = () => {
+    setHeroPreload('auto');
+  };
 
   const handleHeroVideoPlay = () => {
     setHeroVideoStarted(true);
-    setHeroVideoWarm(true);
+    setHeroPreload('auto');
     const video = heroVideoRef.current;
     if (video) {
       if (!video.getAttribute('src')) {
@@ -73,7 +102,7 @@ export default function App() {
           }}
         >
           <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
-            🔥🎄 BLACK FRIDAY &amp; NATAL: TODO O SITE COM 40% DE DESCONTO POR TEMPO LIMITADO! 🎄🔥
+            🔥🎄 DESCONTO DE NATAL E ANO NOVO: TODO O SITE COM 40% OFF POR TEMPO LIMITADO! 🎄🔥
           </span>
         </a>
 
@@ -131,11 +160,11 @@ export default function App() {
             >
               <video
                 ref={heroVideoRef}
-                src={heroVideoWarm || heroVideoStarted ? '/assets/hero_vsl.mp4' : undefined}
+                src={heroPreload !== 'none' || heroVideoStarted ? '/assets/hero_vsl.mp4' : undefined}
                 title="Vídeo de apresentação da Central Prime 3D"
                 controls={heroVideoStarted}
                 playsInline
-                preload={heroVideoWarm ? 'auto' : 'none'}
+                preload={heroVideoStarted ? 'auto' : heroPreload}
                 onEnded={() => setHeroVideoStarted(false)}
                 className={`absolute inset-0 h-full w-full object-cover ${heroVideoStarted ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
               >
@@ -146,6 +175,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleHeroVideoPlay}
+                  onPointerEnter={warmHeroBufferNow}
+                  onTouchStart={warmHeroBufferNow}
+                  onFocus={warmHeroBufferNow}
                   aria-label="Reproduzir vídeo de apresentação da Central Prime 3D"
                   className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#0066ff]"
                 >
@@ -309,7 +341,7 @@ export default function App() {
         </section>
 
         {/* SECTION: O PROBLEMA */}
-        <section id="problema" className="px-4 py-20 max-w-4xl mx-auto text-center scroll-mt-16 perf-section">
+        <section id="problema" className="px-4 py-20 max-w-4xl mx-auto text-center scroll-mt-16 perf-static-section">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase max-w-3xl mx-auto">
             O PROBLEMA NÃO É TER POUCOS ARQUIVOS. É{' '}
             <span
@@ -730,7 +762,7 @@ export default function App() {
         </section>
 
         {/* SECTION: OBJECÃO */}
-        <section id="objecao" className="px-4 py-20 max-w-3xl mx-auto text-center scroll-mt-16 perf-section">
+        <section id="objecao" className="px-4 py-20 max-w-3xl mx-auto text-center scroll-mt-16 perf-static-section">
           <h2 className="text-3xl md:text-5xl font-black uppercase">
             “MAS EU NÃO SEI{' '}
             <span
@@ -821,7 +853,7 @@ export default function App() {
         <PricingSection onOpenBasicModal={() => setIsModalOpen(true)} />
 
         {/* SECTION: GARANTIA DE 14 DIAS */}
-        <section id="garantia" className="px-4 py-16 sm:py-20 max-w-4xl mx-auto scroll-mt-16 perf-section">
+        <section id="garantia" className="px-4 py-16 sm:py-20 max-w-4xl mx-auto scroll-mt-16 perf-static-section">
           <div
             className="p-6 sm:p-10 md:p-12 rounded-3xl relative overflow-hidden"
             style={{
@@ -904,7 +936,7 @@ export default function App() {
         <FaqSection />
 
         {/* SECTION: FINAL CALL TO ACTION */}
-        <section className="px-4 py-20 text-center max-w-3xl mx-auto perf-section">
+        <section className="px-4 py-20 text-center max-w-3xl mx-auto perf-static-section">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase">
             PARE DE DEIXAR SUA{' '}
             <span

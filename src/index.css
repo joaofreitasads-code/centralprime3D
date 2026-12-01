@@ -46,6 +46,13 @@ a, button {
   contain: layout style;
 }
 
+/* Safe content-visibility only for static text/card sections (no carousels/marquees) */
+.perf-static-section {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 550px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation-play-state: paused !important;

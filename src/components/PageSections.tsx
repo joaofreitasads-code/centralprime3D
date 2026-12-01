@@ -15,7 +15,7 @@ function useInViewport<T extends HTMLElement>(
   ref: React.RefObject<T | null>,
   rootMargin: string = '600px 0px'
 ): { isVisible: boolean; hasEntered: boolean } {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
 
   useEffect(() => {
@@ -506,12 +506,31 @@ interface VideoTourPlayerProps {
 
 export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, title }) => {
   const [hasStarted, setHasStarted] = useState(false);
+  const [preloadMode, setPreloadMode] = useState<'none' | 'metadata' | 'auto'>('none');
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { hasEntered } = useInViewport(containerRef, '1000px 0px');
+  const { hasEntered } = useInViewport(containerRef, '1200px 0px');
+  const { hasEntered: isClose } = useInViewport(containerRef, '450px 0px');
+
+  useEffect(() => {
+    if (!hasEntered) return;
+    setPreloadMode((prev) => (prev === 'none' ? 'metadata' : prev));
+  }, [hasEntered]);
+
+  useEffect(() => {
+    if (!isClose) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') return;
+    setPreloadMode('auto');
+  }, [isClose]);
+
+  const warmNow = () => {
+    setPreloadMode('auto');
+  };
 
   const handlePlay = () => {
     setHasStarted(true);
+    setPreloadMode('auto');
     const video = videoRef.current;
     if (video) {
       if (!video.getAttribute('src')) {
@@ -535,11 +554,11 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
     >
       <video
         ref={videoRef}
-        src={hasEntered || hasStarted ? src : undefined}
+        src={preloadMode !== 'none' || hasStarted ? src : undefined}
         title={title}
         controls={hasStarted}
         playsInline
-        preload={hasEntered ? 'auto' : 'none'}
+        preload={hasStarted ? 'auto' : preloadMode}
         onEnded={() => setHasStarted(false)}
         className={`w-full h-full object-cover block ${hasStarted ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       >
@@ -550,6 +569,9 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
         <button
           type="button"
           onClick={handlePlay}
+          onPointerEnter={warmNow}
+          onTouchStart={warmNow}
+          onFocus={warmNow}
           aria-label={`Reproduzir vídeo com som: ${title}`}
           className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0066ff]"
         >
@@ -715,23 +737,29 @@ export const TestimonialsCarousel: React.FC<TestimonialsCarouselProps> = ({
                   transform: `translateX(-${currentIndex * 100}%)`,
                 }}
               >
-                {images.map((imgUrl, index) => (
-                  <div
-                    key={index}
-                    className="w-full h-full flex-shrink-0 flex items-center justify-center p-0 m-0 bg-black"
-                  >
-                    <img
-                      src={imgUrl}
-                      alt={`Depoimento ${index + 1}`}
-                      loading={hasEntered ? 'eager' : 'lazy'}
-                      decoding="async"
-                      width="391"
-                      height="800"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full block object-cover select-none"
-                    />
-                  </div>
-                ))}
+                {images.map((imgUrl, index) => {
+                  const isAdjacent =
+                    index === currentIndex ||
+                    index === (currentIndex + 1) % total ||
+                    index === (currentIndex - 1 + total) % total;
+                  return (
+                    <div
+                      key={index}
+                      className="w-full h-full flex-shrink-0 flex items-center justify-center p-0 m-0 bg-black"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Depoimento ${index + 1}`}
+                        loading={hasEntered && isAdjacent ? 'eager' : 'lazy'}
+                        decoding="async"
+                        width="391"
+                        height="800"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full block object-cover select-none"
+                      />
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 w-20 sm:w-28 h-1 bg-white/40 rounded-full pointer-events-none z-10" />
@@ -928,7 +956,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
             }}
           >
-            🔥 BLACK FRIDAY • 40% OFF
+            🎄 NATAL E ANO NOVO • 40% OFF
           </div>
 
           <div className="text-center mt-2">
@@ -1143,7 +1171,7 @@ export const FaqSection: React.FC = () => {
   };
 
   return (
-    <section className="px-4 py-20 max-w-3xl mx-auto perf-section">
+    <section className="px-4 py-20 max-w-3xl mx-auto perf-static-section">
       <h2 className="text-3xl md:text-5xl font-black text-center uppercase text-white">
         DÚVIDAS{' '}
         <span

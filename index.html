@@ -69,9 +69,9 @@
 
         function schedule() {
           if ("requestIdleCallback" in window) {
-            window.requestIdleCallback(loadTrackers, { timeout: 1200 });
+            window.requestIdleCallback(loadTrackers, { timeout: 2000 });
           } else {
-            window.setTimeout(loadTrackers, 300);
+            window.setTimeout(loadTrackers, 450);
           }
         }
 
