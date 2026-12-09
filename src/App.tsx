@@ -3,13 +3,13 @@ import {
   SELECTED_MODELS,
   SELECTED_MODELS_ROW2,
   SELECTED_MODELS_ROW3,
-  SELECTED_MODELS_GTA6,
   NICHES,
   PROOF_IMAGES,
   BONUSES,
   TESTIMONIALS,
   CHECKOUT_URLS,
   trackInitiateCheckout,
+  warmAllPageImages,
 } from './data/pageData';
 import {
   Carousel,
@@ -26,40 +26,42 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [heroVideoStarted, setHeroVideoStarted] = useState(false);
   const [heroPreload, setHeroPreload] = useState<'none' | 'metadata' | 'auto'>('none');
+  const [pageAssetsWarm, setPageAssetsWarm] = useState(false);
   const heroVideoRef = React.useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    // Stage 1: warm only the tiny moov header right after paint so playback starts instantly without stealing bandwidth
+    // Stage 1: warm video moov header immediately after first paint
     const warmMetadata = () => setHeroPreload((prev) => (prev === 'none' ? 'metadata' : prev));
     const idleId =
       typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback(warmMetadata, { timeout: 350 })
-        : globalThis.setTimeout(warmMetadata, 120);
+        ? window.requestIdleCallback(warmMetadata, { timeout: 180 })
+        : globalThis.setTimeout(warmMetadata, 60);
 
-    // Stage 2: pre-buffer first seconds silently after window.load + settle, unless user enabled Data Saver / 2G
+    // Stage 2: right after Hero paints, pre-buffer Hero video AND silently decode all page images so scrolling/clicking is instant
     let bufferTimer: ReturnType<typeof setTimeout> | null = null;
-    const scheduleBuffer = () => {
+    const startFullWarm = () => {
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-      if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') return;
+      if (conn?.saveData) return;
+
       bufferTimer = globalThis.setTimeout(() => {
-        setHeroPreload('auto');
-      }, 1400);
+        setPageAssetsWarm(true);
+        warmAllPageImages();
+        if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
+          setHeroPreload('auto');
+        }
+      }, 280);
     };
 
-    if (document.readyState === 'complete') {
-      scheduleBuffer();
-    } else {
-      window.addEventListener('load', scheduleBuffer, { once: true });
-    }
+    const rafId = window.requestAnimationFrame(() => startFullWarm());
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
         window.cancelIdleCallback(idleId);
       } else {
         globalThis.clearTimeout(idleId as ReturnType<typeof setTimeout>);
       }
       if (bufferTimer) globalThis.clearTimeout(bufferTimer);
-      window.removeEventListener('load', scheduleBuffer);
     };
   }, []);
 
@@ -111,20 +113,20 @@ export default function App() {
           <div
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold tracking-wider"
             style={{
-              backgroundColor: 'rgba(0, 102, 255, 0.12)',
-              color: '#0066ff',
-              border: '1.5px solid #0066ff',
-              boxShadow: '0 0 15px rgba(0, 102, 255, 0.35)',
+              backgroundColor: 'rgba(0, 255, 102, 0.12)',
+              color: '#00ff66',
+              border: '1.5px solid #00ff66',
+              boxShadow: '0 0 15px rgba(0, 255, 102, 0.35)',
             }}
           >
             <span className="relative flex h-2 w-2">
               <span
                 className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
-                style={{ backgroundColor: '#0066ff' }}
+                style={{ backgroundColor: '#00ff66' }}
               />
               <span
                 className="relative inline-flex h-2 w-2 rounded-full"
-                style={{ backgroundColor: '#0066ff' }}
+                style={{ backgroundColor: '#00ff66' }}
               />
             </span>
             PARA QUEM TEM IMPRESSORA 3D E QUER TRANSFORMAR ARQUIVOS EM PRODUTOS
@@ -134,7 +136,7 @@ export default function App() {
             VOCÊ NÃO COMPROU UMA IMPRESSORA 3D PARA DEIXÁ-LA PARADA.{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -148,14 +150,14 @@ export default function App() {
           <div className="mt-10 mx-auto w-full max-w-[360px] relative">
             <div
               className="absolute -inset-12 pointer-events-none"
-              style={{ background: 'radial-gradient(circle at 50% 50%, rgba(0, 102, 255, 0.36), transparent 68%)' }}
+              style={{ background: 'radial-gradient(circle at 50% 50%, rgba(0, 255, 102, 0.36), transparent 68%)' }}
             />
             <div
               className="relative rounded-3xl overflow-hidden bg-neutral-950"
               style={{
                 aspectRatio: '9 / 16',
-                border: '2px solid #0066ff',
-                boxShadow: '0 0 45px rgba(0, 102, 255, 0.5), 0 0 15px rgba(0, 102, 255, 0.3)',
+                border: '2px solid #00ff66',
+                boxShadow: '0 0 45px rgba(0, 255, 102, 0.5), 0 0 15px rgba(0, 255, 102, 0.3)',
               }}
             >
               <video
@@ -179,7 +181,7 @@ export default function App() {
                   onTouchStart={warmHeroBufferNow}
                   onFocus={warmHeroBufferNow}
                   aria-label="Reproduzir vídeo de apresentação da Central Prime 3D"
-                  className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#0066ff]"
+                  className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#00ff66]"
                 >
                   <img
                     src="/assets/hero_poster.webp"
@@ -212,7 +214,7 @@ export default function App() {
 
           <p
             className="mt-5 text-sm md:text-base font-black uppercase tracking-wide max-w-xl mx-auto"
-            style={{ color: '#0066ff', textShadow: '0 0 10px rgba(0, 102, 255, 0.4)' }}
+            style={{ color: '#00ff66', textShadow: '0 0 10px rgba(0, 255, 102, 0.4)' }}
           >
             Menos tempo procurando STL. Mais tempo testando produtos.
           </p>
@@ -221,9 +223,9 @@ export default function App() {
             <li
               className="px-4 py-2 rounded-full"
               style={{
-                border: '1.5px solid #0066ff',
-                backgroundColor: 'rgba(0, 102, 255, 0.1)',
-                boxShadow: '0 0 12px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                backgroundColor: 'rgba(0, 255, 102, 0.1)',
+                boxShadow: '0 0 12px rgba(0, 255, 102, 0.25)',
               }}
             >
               ✓ Modelos selecionados
@@ -231,9 +233,9 @@ export default function App() {
             <li
               className="px-4 py-2 rounded-full"
               style={{
-                border: '1.5px solid #0066ff',
-                backgroundColor: 'rgba(0, 102, 255, 0.1)',
-                boxShadow: '0 0 12px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                backgroundColor: 'rgba(0, 255, 102, 0.1)',
+                boxShadow: '0 0 12px rgba(0, 255, 102, 0.25)',
               }}
             >
               ✓ Diversas categorias para explorar
@@ -241,9 +243,9 @@ export default function App() {
             <li
               className="px-4 py-2 rounded-full"
               style={{
-                border: '1.5px solid #0066ff',
-                backgroundColor: 'rgba(0, 102, 255, 0.1)',
-                boxShadow: '0 0 12px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                backgroundColor: 'rgba(0, 255, 102, 0.1)',
+                boxShadow: '0 0 12px rgba(0, 255, 102, 0.25)',
               }}
             >
               ✓ Biblioteca organizada
@@ -251,9 +253,9 @@ export default function App() {
             <li
               className="px-4 py-2 rounded-full"
               style={{
-                border: '1.5px solid #0066ff',
-                backgroundColor: 'rgba(0, 102, 255, 0.1)',
-                boxShadow: '0 0 12px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                backgroundColor: 'rgba(0, 255, 102, 0.1)',
+                boxShadow: '0 0 12px rgba(0, 255, 102, 0.25)',
               }}
             >
               ✓ Novas ideias de produtos
@@ -261,9 +263,9 @@ export default function App() {
             <li
               className="px-4 py-2 rounded-full"
               style={{
-                border: '1.5px solid #0066ff',
-                backgroundColor: 'rgba(0, 102, 255, 0.1)',
-                boxShadow: '0 0 12px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                backgroundColor: 'rgba(0, 255, 102, 0.1)',
+                boxShadow: '0 0 12px rgba(0, 255, 102, 0.25)',
               }}
             >
               ✓ Acesso rápido aos arquivos
@@ -294,7 +296,7 @@ export default function App() {
             COMECE COM{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -316,8 +318,6 @@ export default function App() {
             <InfiniteMarquee items={SELECTED_MODELS_ROW2} direction="right" speedSeconds={34} />
             {/* Linha 3: Canecas Gamer Colecionáveis (sentido para a esquerda para dinamismo) */}
             <InfiniteMarquee items={SELECTED_MODELS_ROW3} direction="left" speedSeconds={32} />
-            {/* Linha 4: Novos Modelos GTA 6 & Vice City (sentido para a direita) */}
-            <InfiniteMarquee items={SELECTED_MODELS_GTA6} direction="right" speedSeconds={40} />
           </div>
 
           <p className="mt-6 text-center text-white/70 max-w-2xl mx-auto text-sm md:text-base">
@@ -346,7 +346,7 @@ export default function App() {
             O PROBLEMA NÃO É TER POUCOS ARQUIVOS. É{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -362,23 +362,23 @@ export default function App() {
 
           <ul className="mt-8 space-y-3 text-left max-w-xl mx-auto">
             <li className="flex items-center gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="text-xl font-bold">✕</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="text-xl font-bold">✕</span>
               <span className="font-bold text-sm">CENTENAS DE STL SALVOS NO COMPUTADOR</span>
             </li>
             <li className="flex items-center gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="text-xl font-bold">✕</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="text-xl font-bold">✕</span>
               <span className="font-bold text-sm">HORAS PROCURANDO ARQUIVOS</span>
             </li>
             <li className="flex items-center gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="text-xl font-bold">✕</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="text-xl font-bold">✕</span>
               <span className="font-bold text-sm">MODELOS QUE NUNCA SAEM DA PASTA</span>
             </li>
             <li className="flex items-center gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="text-xl font-bold">✕</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="text-xl font-bold">✕</span>
               <span className="font-bold text-sm">FILAMENTO GASTO EM PRODUTOS ESCOLHIDOS SEM DIREÇÃO</span>
             </li>
             <li className="flex items-center gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="text-xl font-bold">✕</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="text-xl font-bold">✕</span>
               <span className="font-bold text-sm">DIFICULDADE PARA DECIDIR O PRÓXIMO ITEM DO CATÁLOGO</span>
             </li>
           </ul>
@@ -393,15 +393,15 @@ export default function App() {
           <p
             className="mt-10 mx-auto max-w-2xl p-6 rounded-2xl text-lg md:text-xl font-black uppercase"
             style={{
-              border: '1.5px solid #0066ff',
-              backgroundColor: 'rgba(0, 102, 255, 0.1)',
-              boxShadow: '0 0 25px rgba(0, 102, 255, 0.3)',
+              border: '1.5px solid #00ff66',
+              backgroundColor: 'rgba(0, 255, 102, 0.1)',
+              boxShadow: '0 0 25px rgba(0, 255, 102, 0.3)',
             }}
           >
             Mais arquivos não resolvem o problema.{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -431,7 +431,7 @@ export default function App() {
             EXPLORE DIFERENTES NICHOS{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -471,7 +471,7 @@ export default function App() {
             ANTES DE IMPRIMIR, VEJA O QUE{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -494,15 +494,15 @@ export default function App() {
                 key={idx}
                 src={imgSrc}
                 alt={`Prova de venda ${idx + 1}`}
-                loading="lazy"
+                loading={pageAssetsWarm ? 'eager' : 'lazy'}
                 decoding="async"
                 width="880"
                 height="438"
                 referrerPolicy="no-referrer"
                 className="w-full rounded-xl shadow-xl transition-transform hover:scale-[1.01]"
                 style={{
-                  border: '1.5px solid #0066ff',
-                  boxShadow: '0 0 20px rgba(0, 102, 255, 0.25)',
+                  border: '1.5px solid #00ff66',
+                  boxShadow: '0 0 20px rgba(0, 255, 102, 0.25)',
                 }}
               />
             ))}
@@ -510,7 +510,7 @@ export default function App() {
 
           <p
             className="mt-8 text-lg font-black uppercase tracking-wide"
-            style={{ color: '#0066ff', textShadow: '0 0 10px rgba(0, 102, 255, 0.4)' }}
+            style={{ color: '#00ff66', textShadow: '0 0 10px rgba(0, 255, 102, 0.4)' }}
           >
             Observe. Escolha. Produza. Teste.
           </p>
@@ -539,13 +539,13 @@ export default function App() {
             <div
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase"
               style={{
-                backgroundColor: 'rgba(0, 102, 255, 0.15)',
-                color: '#00d4ff',
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.35)',
+                backgroundColor: 'rgba(0, 255, 102, 0.15)',
+                color: '#6effa8',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.35)',
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-[#00d4ff] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#6effa8] animate-pulse" />
               BÔNUS INCLUSOS NO ACESSO PREMIUM
             </div>
           </div>
@@ -554,7 +554,7 @@ export default function App() {
             UMA ÚNICA IDEIA PODE VIRAR SEU PRÓXIMO PRODUTO.{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -565,7 +565,7 @@ export default function App() {
           </h2>
 
           <p className="mt-4 text-center text-white/80 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed">
-            Ao garantir o seu <strong className="text-white font-bold underline decoration-[#0066ff]">Acesso Premium</strong>, você não leva apenas os modelos minerados — você recebe de presente <strong className="text-[#00d4ff] font-bold">todos os {BONUSES.length} bônus exclusivos abaixo</strong>, 100% liberados imediatamente na sua área de membros para começar a lucrar com diferentes nichos.
+            Ao garantir o seu <strong className="text-white font-bold underline decoration-[#00ff66]">Acesso Premium</strong>, você não leva apenas os modelos minerados — você recebe de presente <strong className="text-[#6effa8] font-bold">todos os {BONUSES.length} bônus exclusivos abaixo</strong>, 100% liberados imediatamente na sua área de membros para começar a lucrar com diferentes nichos.
           </p>
 
           <div className="mt-12 grid md:grid-cols-2 gap-6">
@@ -574,23 +574,23 @@ export default function App() {
                 key={bonus.id}
                 className="rounded-2xl overflow-hidden p-4 flex gap-4 items-center transition-all duration-300 hover:scale-[1.02]"
                 style={{
-                  border: '1.5px solid #0066ff',
-                  boxShadow: '0 0 15px rgba(0, 102, 255, 0.2)',
+                  border: '1.5px solid #00ff66',
+                  boxShadow: '0 0 15px rgba(0, 255, 102, 0.2)',
                   backgroundColor: '#1a1c1f',
                 }}
               >
                 <img
                   src={bonus.img}
                   alt={bonus.title}
-                  loading="lazy"
+                  loading={pageAssetsWarm ? 'eager' : 'lazy'}
                   decoding="async"
                   width="112"
                   height="112"
                   referrerPolicy="no-referrer"
-                  className={`w-28 h-28 ${bonus.imgClass || 'object-cover object-center'} rounded-xl flex-shrink-0 bg-neutral-900 border border-[#0066ff55]`}
+                  className={`w-28 h-28 ${bonus.imgClass || 'object-cover object-center'} rounded-xl flex-shrink-0 bg-neutral-900 border border-[#00ff6655]`}
                 />
                 <div>
-                  <div className="text-xs font-bold" style={{ color: '#0066ff', textShadow: '0 0 6px rgba(0, 102, 255, 0.5)' }}>
+                  <div className="text-xs font-bold" style={{ color: '#00ff66', textShadow: '0 0 6px rgba(0, 255, 102, 0.5)' }}>
                     BÔNUS {bonus.id}
                   </div>
                   <h3 className="mt-1 font-black uppercase text-sm">{bonus.title}</h3>
@@ -621,20 +621,20 @@ export default function App() {
           <div
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold tracking-wider"
             style={{
-              backgroundColor: 'rgba(0, 102, 255, 0.12)',
-              color: '#0066ff',
-              border: '1.5px solid #0066ff',
-              boxShadow: '0 0 15px rgba(0, 102, 255, 0.35)',
+              backgroundColor: 'rgba(0, 255, 102, 0.12)',
+              color: '#00ff66',
+              border: '1.5px solid #00ff66',
+              boxShadow: '0 0 15px rgba(0, 255, 102, 0.35)',
             }}
           >
             <span className="relative flex h-2 w-2">
               <span
                 className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
-                style={{ backgroundColor: '#0066ff' }}
+                style={{ backgroundColor: '#00ff66' }}
               />
               <span
                 className="relative inline-flex h-2 w-2 rounded-full"
-                style={{ backgroundColor: '#0066ff' }}
+                style={{ backgroundColor: '#00ff66' }}
               />
             </span>
             💻 ÁREA DE MEMBROS VIP POR DENTRO
@@ -644,7 +644,7 @@ export default function App() {
             ENTRE, ESCOLHA UMA CATEGORIA E{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -669,8 +669,8 @@ export default function App() {
             <div
               className="p-6 rounded-2xl transition-all duration-300 hover:scale-[1.02]"
               style={{
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.2)',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.2)',
                 backgroundColor: '#1a1c1f',
               }}
             >
@@ -682,8 +682,8 @@ export default function App() {
             <div
               className="p-6 rounded-2xl transition-all duration-300 hover:scale-[1.02]"
               style={{
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.2)',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.2)',
                 backgroundColor: '#1a1c1f',
               }}
             >
@@ -695,8 +695,8 @@ export default function App() {
             <div
               className="p-6 rounded-2xl transition-all duration-300 hover:scale-[1.02]"
               style={{
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.2)',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.2)',
                 backgroundColor: '#1a1c1f',
               }}
             >
@@ -729,7 +729,7 @@ export default function App() {
             VEJA O QUE ACONTECE QUANDO VOCÊ{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -767,7 +767,7 @@ export default function App() {
             “MAS EU NÃO SEI{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -786,27 +786,27 @@ export default function App() {
 
           <ul className="mt-8 space-y-3 text-left max-w-xl mx-auto">
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">explorar diferentes categorias</span>
             </li>
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">escolher modelos que façam sentido para sua estrutura</span>
             </li>
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">produzir pequenas quantidades</span>
             </li>
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">testar novas ideias</span>
             </li>
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">observar a resposta do mercado</span>
             </li>
             <li className="flex items-start gap-3 text-white/80">
-              <span style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }} className="font-black">✓</span>
+              <span style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }} className="font-black">✓</span>
               <span className="text-sm font-bold">repetir o que fizer sentido para sua operação</span>
             </li>
           </ul>
@@ -814,15 +814,15 @@ export default function App() {
           <p
             className="mt-10 mx-auto max-w-2xl p-6 rounded-2xl text-lg md:text-xl font-black uppercase"
             style={{
-              border: '1.5px solid #0066ff',
-              backgroundColor: 'rgba(0, 102, 255, 0.1)',
-              boxShadow: '0 0 25px rgba(0, 102, 255, 0.3)',
+              border: '1.5px solid #00ff66',
+              backgroundColor: 'rgba(0, 255, 102, 0.1)',
+              boxShadow: '0 0 25px rgba(0, 255, 102, 0.3)',
             }}
           >
             O objetivo não é adivinhar.{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -857,8 +857,8 @@ export default function App() {
           <div
             className="p-6 sm:p-10 md:p-12 rounded-3xl relative overflow-hidden"
             style={{
-              border: '1.5px solid #0066ff',
-              boxShadow: '0 0 35px rgba(0, 102, 255, 0.25)',
+              border: '1.5px solid #00ff66',
+              boxShadow: '0 0 35px rgba(0, 255, 102, 0.25)',
               backgroundColor: '#1a1c1f',
             }}
           >
@@ -867,17 +867,17 @@ export default function App() {
               <div className="flex-shrink-0 relative flex items-center justify-center">
                 <div
                   className="absolute -inset-6 rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle at 50% 50%, rgba(0, 102, 255, 0.32), transparent 68%)' }}
+                  style={{ background: 'radial-gradient(circle at 50% 50%, rgba(0, 255, 102, 0.32), transparent 68%)' }}
                 />
                 <img
                   src="/assets/garantia-14-dias.webp"
                   alt="Garantia Incondicional de 14 Dias"
-                  loading="lazy"
+                  loading={pageAssetsWarm ? 'eager' : 'lazy'}
                   decoding="async"
                   width="280"
                   height="280"
                   referrerPolicy="no-referrer"
-                  className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain drop-shadow-[0_0_25px_rgba(0,102,255,0.4)]"
+                  className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain drop-shadow-[0_0_25px_rgba(0,255,102,0.4)]"
                 />
               </div>
 
@@ -886,9 +886,9 @@ export default function App() {
                 <div
                   className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wider uppercase mb-4"
                   style={{
-                    backgroundColor: 'rgba(0, 102, 255, 0.15)',
-                    color: '#00d4ff',
-                    border: '1px solid #0066ff80',
+                    backgroundColor: 'rgba(0, 255, 102, 0.15)',
+                    color: '#6effa8',
+                    border: '1px solid #00ff6680',
                   }}
                 >
                   🛡️ RISCO ZERO PARA VOCÊ
@@ -898,7 +898,7 @@ export default function App() {
                   GARANTIA INCONDICIONAL DE{' '}
                   <span
                     style={{
-                      backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                      backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                       WebkitBackgroundClip: 'text',
                       backgroundClip: 'text',
                       color: 'transparent',
@@ -941,7 +941,7 @@ export default function App() {
             PARE DE DEIXAR SUA{' '}
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -972,7 +972,7 @@ export default function App() {
 
           <p
             className="mt-6 text-xs tracking-widest font-bold"
-            style={{ color: '#0066ff', textShadow: '0 0 10px rgba(0, 102, 255, 0.4)' }}
+            style={{ color: '#00ff66', textShadow: '0 0 10px rgba(0, 255, 102, 0.4)' }}
           >
             GARANTIA INCONDICIONAL DE 14 DIAS
           </p>

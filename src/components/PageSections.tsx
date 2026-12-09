@@ -20,10 +20,17 @@ function useInViewport<T extends HTMLElement>(
 
   useEffect(() => {
     const el = ref.current;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const eagerTimer = !conn?.saveData
+      ? globalThis.setTimeout(() => setHasEntered(true), 380)
+      : null;
+
     if (!el || typeof IntersectionObserver === 'undefined') {
       setIsVisible(true);
       setHasEntered(true);
-      return;
+      return () => {
+        if (eagerTimer) globalThis.clearTimeout(eagerTimer);
+      };
     }
 
     const observer = new IntersectionObserver(
@@ -40,7 +47,10 @@ function useInViewport<T extends HTMLElement>(
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (eagerTimer) globalThis.clearTimeout(eagerTimer);
+    };
   }, [ref, rootMargin]);
 
   return { isVisible, hasEntered };
@@ -182,8 +192,8 @@ export const Carousel: React.FC<CarouselProps> = ({
             <div
               className="relative rounded-2xl overflow-hidden transition-transform duration-200 hover:scale-[1.02]"
               style={{
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.25)',
                 backgroundColor: '#1a1c1f',
               }}
             >
@@ -203,9 +213,9 @@ export const Carousel: React.FC<CarouselProps> = ({
                 className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-black shadow-md border"
                 style={{
                   backgroundColor: '#000000dd',
-                  color: '#0066ff',
-                  borderColor: '#0066ff80',
-                  boxShadow: '0 0 8px rgba(0, 102, 255, 0.4)',
+                  color: '#00ff66',
+                  borderColor: '#00ff6680',
+                  boxShadow: '0 0 8px rgba(0, 255, 102, 0.4)',
                 }}
               >
                 {item.tag}
@@ -225,8 +235,8 @@ export const Carousel: React.FC<CarouselProps> = ({
         className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white text-xl font-black backdrop-blur hover:scale-110 active:scale-95 transition cursor-pointer select-none"
         style={{
           backgroundColor: '#000000aa',
-          border: '1.5px solid #0066ff',
-          boxShadow: '0 0 12px rgba(0, 102, 255, 0.4)',
+          border: '1.5px solid #00ff66',
+          boxShadow: '0 0 12px rgba(0, 255, 102, 0.4)',
         }}
       >
         ‹
@@ -238,8 +248,8 @@ export const Carousel: React.FC<CarouselProps> = ({
         className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white text-xl font-black backdrop-blur hover:scale-110 active:scale-95 transition cursor-pointer select-none"
         style={{
           backgroundColor: '#000000aa',
-          border: '1.5px solid #0066ff',
-          boxShadow: '0 0 12px rgba(0, 102, 255, 0.4)',
+          border: '1.5px solid #00ff66',
+          boxShadow: '0 0 12px rgba(0, 255, 102, 0.4)',
         }}
       >
         ›
@@ -257,8 +267,8 @@ export const Carousel: React.FC<CarouselProps> = ({
               className="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
               style={{
                 width: isActive ? '24px' : '8px',
-                backgroundColor: isActive ? '#0066ff' : 'rgba(255, 255, 255, 0.2)',
-                boxShadow: isActive ? '0 0 8px #0066ff' : 'none',
+                backgroundColor: isActive ? '#00ff66' : 'rgba(255, 255, 255, 0.2)',
+                boxShadow: isActive ? '0 0 8px #00ff66' : 'none',
               }}
             />
           );
@@ -311,8 +321,8 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
               <div
                 className="relative rounded-2xl overflow-hidden transition-transform duration-200 hover:scale-[1.02] flex flex-col h-full"
                 style={{
-                  border: '1.5px solid #0066ff',
-                  boxShadow: '0 0 15px rgba(0, 102, 255, 0.25)',
+                  border: '1.5px solid #00ff66',
+                  boxShadow: '0 0 15px rgba(0, 255, 102, 0.25)',
                   backgroundColor: '#1a1c1f',
                 }}
               >
@@ -399,8 +409,8 @@ const MarqueeRow: React.FC<{
             <div
               className="relative rounded-2xl overflow-hidden transition-transform duration-200 hover:scale-[1.02] aspect-square w-full bg-neutral-900"
               style={{
-                border: '1.5px solid #0066ff',
-                boxShadow: '0 0 15px rgba(0, 102, 255, 0.25)',
+                border: '1.5px solid #00ff66',
+                boxShadow: '0 0 15px rgba(0, 255, 102, 0.25)',
               }}
             >
               <img
@@ -430,13 +440,13 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onCtaClick }) =>
       <div
         className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase"
         style={{
-          backgroundColor: 'rgba(0, 102, 255, 0.14)',
-          color: '#00d4ff',
-          border: '1.5px solid #0066ff',
-          boxShadow: '0 0 15px rgba(0, 102, 255, 0.35)',
+          backgroundColor: 'rgba(0, 255, 102, 0.14)',
+          color: '#6effa8',
+          border: '1.5px solid #00ff66',
+          boxShadow: '0 0 15px rgba(0, 255, 102, 0.35)',
         }}
       >
-        <span className="w-2 h-2 rounded-full bg-[#00d4ff] animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-[#6effa8] animate-pulse" />
         MODELOS E IMPRESSÕES NA PRÁTICA
       </div>
     </div>
@@ -445,7 +455,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onCtaClick }) =>
       VEJA MAIS EXEMPLOS DO QUE VOCÊ{' '}
       <span
         style={{
-          backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+          backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
           WebkitBackgroundClip: 'text',
           backgroundClip: 'text',
           color: 'transparent',
@@ -507,13 +517,36 @@ interface VideoTourPlayerProps {
 export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, title }) => {
   const [hasStarted, setHasStarted] = useState(false);
   const [preloadMode, setPreloadMode] = useState<'none' | 'metadata' | 'auto'>('none');
+  const [posterEager, setPosterEager] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { hasEntered } = useInViewport(containerRef, '1200px 0px');
   const { hasEntered: isClose } = useInViewport(containerRef, '450px 0px');
 
   useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData) return;
+
+    const metaTimer = globalThis.setTimeout(() => {
+      setPosterEager(true);
+      setPreloadMode((prev) => (prev === 'none' ? 'metadata' : prev));
+    }, 500);
+
+    const autoTimer = globalThis.setTimeout(() => {
+      if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
+        setPreloadMode('auto');
+      }
+    }, 1200);
+
+    return () => {
+      globalThis.clearTimeout(metaTimer);
+      globalThis.clearTimeout(autoTimer);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!hasEntered) return;
+    setPosterEager(true);
     setPreloadMode((prev) => (prev === 'none' ? 'metadata' : prev));
   }, [hasEntered]);
 
@@ -548,8 +581,8 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
       className="mt-8 w-[calc(100%+1rem)] -mx-2 sm:w-full sm:mx-0 rounded-2xl overflow-hidden shadow-2xl relative group bg-neutral-950"
       style={{
         aspectRatio: '854 / 480',
-        border: '2px solid #0066ff',
-        boxShadow: '0 0 45px rgba(0, 102, 255, 0.45), 0 0 15px rgba(0, 102, 255, 0.3)',
+        border: '2px solid #00ff66',
+        boxShadow: '0 0 45px rgba(0, 255, 102, 0.45), 0 0 15px rgba(0, 255, 102, 0.3)',
       }}
     >
       <video
@@ -573,12 +606,12 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
           onTouchStart={warmNow}
           onFocus={warmNow}
           aria-label={`Reproduzir vídeo com som: ${title}`}
-          className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0066ff]"
+          className="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00ff66]"
         >
           <img
             src={poster}
             alt={title}
-            loading="lazy"
+            loading={posterEager ? 'eager' : 'lazy'}
             decoding="async"
             width="854"
             height="480"
@@ -846,7 +879,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
         ESCOLHA SEU{' '}
         <span
           style={{
-            backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+            backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
             color: 'transparent',
@@ -860,19 +893,29 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
         Inicie sua operação de produtos 3D agora mesmo.
       </p>
 
-      <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-9 lg:gap-6 items-start">
         {/* PLANO BÁSICO (ESQUERDA) */}
         <div
           id="plano-basico"
-          className="order-2 lg:order-1 rounded-2xl p-6 sm:p-7 relative scroll-mt-20 flex flex-col justify-between transition-all duration-300 hover:border-[#0066ff80]"
+          className="order-2 lg:order-1 rounded-2xl p-6 sm:p-7 relative scroll-mt-20 flex flex-col justify-between transition-all duration-300 hover:border-[#00ff6680]"
           style={{
             backgroundColor: '#111419',
             border: '1px solid rgba(255, 255, 255, 0.12)',
             boxShadow: '0 15px 40px rgba(0, 0, 0, 0.55)',
           }}
         >
+          <div
+            className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white"
+            style={{
+              backgroundImage: 'linear-gradient(135deg, #ef4444, #dc2626)',
+              boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
+            }}
+          >
+            🎄 NATAL E ANO NOVO • 20% OFF
+          </div>
+
           <div>
-            <div className="text-center">
+            <div className="text-center mt-2">
               <div className="text-[11px] font-black tracking-widest uppercase text-[#00d964]">
                 PAGAMENTO ÚNICO
               </div>
@@ -884,7 +927,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               <img
                 src="/assets/plan_premium_bf.webp"
                 alt="Central Prime 3D™ Plano Básico"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 width="560"
                 height="374"
@@ -939,28 +982,28 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
           </div>
         </div>
 
-        {/* PLANO PREMIUM (CENTRO DESTAQUE BLACK FRIDAY) */}
+        {/* PLANO PREMIUM (CENTRO DESTAQUE VERDE NEON) */}
         <div
           id="oferta-3990"
           className="order-1 lg:order-2 text-white rounded-2xl p-6 sm:p-7 relative scroll-mt-24 transition-all duration-300"
           style={{
-            background: 'linear-gradient(180deg, #1a0b0d 0%, #0b0b0f 45%, #070709 100%)',
-            border: '2.5px solid #ef4444',
-            boxShadow: '0 0 44px rgba(239, 68, 68, 0.42), 0 0 18px rgba(0, 217, 100, 0.2)',
+            background: 'linear-gradient(180deg, #071f11 0%, #090e0b 45%, #070709 100%)',
+            border: '2.5px solid #00ff66',
+            boxShadow: '0 0 44px rgba(0, 255, 102, 0.42), 0 0 18px rgba(0, 255, 102, 0.2)',
           }}
         >
           <div
-            className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white"
+            className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-black"
             style={{
-              backgroundImage: 'linear-gradient(135deg, #ef4444, #dc2626)',
-              boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
+              backgroundImage: 'linear-gradient(135deg, #00ff66, #00d964)',
+              boxShadow: '0 0 22px rgba(0, 255, 102, 0.7)',
             }}
           >
             🎄 NATAL E ANO NOVO • 40% OFF
           </div>
 
           <div className="text-center mt-2">
-            <div className="text-[11px] font-black tracking-widest uppercase text-[#ff4d4d]">
+            <div className="text-[11px] font-black tracking-widest uppercase text-[#00ff66]">
               OFERTA BLACK FRIDAY • ACESSO VITALÍCIO
             </div>
             <h3 className="mt-1 text-2xl font-black uppercase text-white">
@@ -975,7 +1018,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
             <img
               src="/assets/plan_premium_bf.webp"
               alt="Central Prime 3D™ Premium Black Friday"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               width="560"
               height="374"
@@ -986,18 +1029,23 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
           <div
             className="mt-4 rounded-xl py-4 px-4 text-center border"
             style={{
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              borderColor: 'rgba(239, 68, 68, 0.55)',
+              backgroundColor: 'rgba(0, 255, 102, 0.09)',
+              borderColor: 'rgba(0, 255, 102, 0.55)',
             }}
           >
-            <div className="inline-block mb-1.5 px-2.5 py-0.5 rounded bg-[#ef4444] text-white text-[10px] font-black uppercase tracking-wider">
-              PREÇO ESPECIAL BLACK FRIDAY
+            <div className="inline-block mb-1.5 px-2.5 py-0.5 rounded bg-[#00ff66] text-black text-[10px] font-black uppercase tracking-wider">
+              PREÇO DE NATAL E ANO NOVO • 40% OFF
             </div>
             <div className="text-xs line-through text-white/50 font-semibold">
-              De R$ 197,00 por apenas
+              De R$ 96,50 por apenas
             </div>
-            <div className="mt-0.5 text-4xl sm:text-5xl font-black text-[#ff3b3b] tracking-tight">
-              <span className="text-xl font-extrabold mr-1 text-white">R$</span>57,90
+            <div className="mt-0.5 flex items-center justify-center gap-2 text-4xl sm:text-5xl font-black text-[#00ff66] tracking-tight">
+              <span>
+                <span className="text-xl font-extrabold mr-1 text-white">R$</span>57,90
+              </span>
+              <span className="px-2 py-0.5 rounded-md border border-[#00ff66]/70 bg-[#00ff66]/15 text-[#6effa8] text-xs font-black uppercase tracking-wide">
+                40% OFF
+              </span>
             </div>
             <div className="text-[11px] text-white/70 mt-1">
               à vista no Pix ou até 12x de R$ 4,83 sem juros
@@ -1034,7 +1082,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
           <button
             type="button"
             onClick={() => setShowAllBonuses((prev) => !prev)}
-            className="mt-2 w-full py-2 text-center text-xs font-extrabold text-[#ff4d4d] hover:text-[#ff7070] cursor-pointer transition-colors"
+            className="mt-2 w-full py-2 text-center text-xs font-extrabold text-[#00ff66] hover:text-[#6effa8] cursor-pointer transition-colors"
           >
             {showAllBonuses
               ? `− Ocultar os outros ${hiddenCount} bônus •`
@@ -1052,22 +1100,32 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 8px 28px rgba(0, 217, 100, 0.45)',
             }}
           >
-            GARANTIR BLACK FRIDAY POR R$ 57,90
+            QUERO O PLANO PREMIUM
           </a>
         </div>
 
         {/* PLANO PLUS (DIREITA) */}
         <div
           id="plano-plus"
-          className="order-3 rounded-2xl p-6 sm:p-7 relative scroll-mt-20 flex flex-col justify-between transition-all duration-300 hover:border-[#0066ff80]"
+          className="order-3 rounded-2xl p-6 sm:p-7 relative scroll-mt-20 flex flex-col justify-between transition-all duration-300 hover:border-[#00ff6680]"
           style={{
             backgroundColor: '#111419',
             border: '1px solid rgba(255, 255, 255, 0.12)',
             boxShadow: '0 15px 40px rgba(0, 0, 0, 0.55)',
           }}
         >
+          <div
+            className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white"
+            style={{
+              backgroundImage: 'linear-gradient(135deg, #ef4444, #dc2626)',
+              boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
+            }}
+          >
+            🎄 NATAL E ANO NOVO • 30% OFF
+          </div>
+
           <div>
-            <div className="text-center">
+            <div className="text-center mt-2">
               <div className="text-[11px] font-black tracking-widest uppercase text-[#00d964]">
                 PAGAMENTO ÚNICO
               </div>
@@ -1079,7 +1137,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               <img
                 src="/assets/plan_premium_bf.webp"
                 alt="Central Prime 3D™ Plano Plus"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 width="560"
                 height="374"
@@ -1176,7 +1234,7 @@ export const FaqSection: React.FC = () => {
         DÚVIDAS{' '}
         <span
           style={{
-            backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+            backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
             color: 'transparent',
@@ -1194,10 +1252,10 @@ export const FaqSection: React.FC = () => {
               key={faq.id}
               className="p-5 rounded-xl cursor-pointer transition-all duration-200"
               style={{
-                border: '1.5px solid #0066ff',
+                border: '1.5px solid #00ff66',
                 boxShadow: isOpen
-                  ? '0 0 20px rgba(0, 102, 255, 0.35)'
-                  : '0 0 10px rgba(0, 102, 255, 0.18)',
+                  ? '0 0 20px rgba(0, 255, 102, 0.35)'
+                  : '0 0 10px rgba(0, 255, 102, 0.18)',
                 backgroundColor: '#1a1c1f',
               }}
               onClick={() => toggleFaq(faq.id)}
@@ -1208,7 +1266,7 @@ export const FaqSection: React.FC = () => {
                   className={`text-xl transition-transform duration-200 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
-                  style={{ color: '#0066ff', textShadow: '0 0 8px #0066ff' }}
+                  style={{ color: '#00ff66', textShadow: '0 0 8px #00ff66' }}
                 >
                   ⌄
                 </span>
@@ -1260,9 +1318,9 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
       <div
         className="relative w-full max-w-md rounded-2xl p-8 shadow-2xl animate-modal-card gpu-layer"
         style={{
-          border: '2px solid #0066ff',
-          boxShadow: '0 0 50px rgba(0, 102, 255, 0.5), 0 0 20px rgba(0, 102, 255, 0.3)',
-          background: 'linear-gradient(180deg, #1a1c1f, rgba(0, 102, 255, 0.15))',
+          border: '2px solid #00ff66',
+          boxShadow: '0 0 50px rgba(0, 255, 102, 0.5), 0 0 20px rgba(0, 255, 102, 0.3)',
+          background: 'linear-gradient(180deg, #1a1c1f, rgba(0, 255, 102, 0.15))',
         }}
       >
         <button
@@ -1279,7 +1337,7 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
           ESPERA!{' '}
           <span
             style={{
-              backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+              backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
@@ -1298,7 +1356,7 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
           <div className="mt-1 text-5xl font-black">
             <span
               style={{
-                backgroundImage: 'linear-gradient(135deg, #0066ff, #00d4ff)',
+                backgroundImage: 'linear-gradient(135deg, #00ff66, #6effa8)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
@@ -1312,13 +1370,13 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
 
         <ul className="mt-6 space-y-1 text-sm text-white/80">
           <li className="flex items-center gap-2">
-            <span style={{ color: '#0066ff' }} className="font-bold">✓</span> +150.000 modelos STL
+            <span style={{ color: '#00ff66' }} className="font-bold">✓</span> +150.000 modelos STL
           </li>
           <li className="flex items-center gap-2">
-            <span style={{ color: '#0066ff' }} className="font-bold">✓</span> Todos os {BONUSES.length} bônus inclusos
+            <span style={{ color: '#00ff66' }} className="font-bold">✓</span> Todos os {BONUSES.length} bônus inclusos
           </li>
           <li className="flex items-center gap-2">
-            <span style={{ color: '#0066ff' }} className="font-bold">✓</span> Garantia de 14 dias
+            <span style={{ color: '#00ff66' }} className="font-bold">✓</span> Garantia de 14 dias
           </li>
         </ul>
 
@@ -1342,8 +1400,13 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
             target="_blank"
             rel="noreferrer"
             onClick={() => trackInitiateCheckout('Plano Básico R$ 10,90', 10.90)}
-            className="block text-center w-full py-3 rounded-full font-bold text-white uppercase text-xs tracking-wide hover:brightness-110 active:scale-95 transition"
-            style={{ backgroundColor: '#0066ff', boxShadow: '0 8px 25px -5px rgba(0, 102, 255, 0.5)' }}
+            className="block text-center w-full py-3 rounded-full font-bold uppercase text-xs tracking-wide hover:brightness-110 active:scale-95 transition"
+            style={{
+              backgroundColor: 'rgba(0, 255, 102, 0.14)',
+              border: '1.5px solid #00ff66',
+              color: '#00ff66',
+              boxShadow: '0 8px 25px -5px rgba(0, 255, 102, 0.35)',
+            }}
           >
             NÃO, PREFIRO O BÁSICO
           </a>

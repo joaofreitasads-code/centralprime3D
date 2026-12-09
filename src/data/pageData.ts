@@ -58,51 +58,6 @@ export const SELECTED_MODELS_ROW3: CarouselItem[] = [
   { name: 'CANECA MORTAL KOMBAT 3D', img: '/assets/row3/model_5.webp', tag: '🐉 MORTAL KOMBAT' },
 ];
 
-export const SELECTED_MODELS_GTA6: CarouselItem[] = [
-  {
-    name: 'SUPORTE PS5 GTA VI',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '🎮 GTA VI',
-    spriteIndex: 0,
-    spriteCount: 6,
-  },
-  {
-    name: 'SUPORTE HEADSET GTA VI',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '🎧 SETUP GAMER',
-    spriteIndex: 1,
-    spriteCount: 6,
-  },
-  {
-    name: 'SUPORTE CELULAR GTA VI',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '📱 DESK SETUP',
-    spriteIndex: 2,
-    spriteCount: 6,
-  },
-  {
-    name: 'LIGHTBOX GTA VI',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '💡 LUMINÁRIA',
-    spriteIndex: 3,
-    spriteCount: 6,
-  },
-  {
-    name: 'PLACA NEON VICE CITY',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '🌴 VICE CITY',
-    spriteIndex: 4,
-    spriteCount: 6,
-  },
-  {
-    name: 'JACARÉ MACCA GTA VI',
-    img: '/assets/models/gta6_collection.webp',
-    tag: '🐊 COLECIONÁVEL',
-    spriteIndex: 5,
-    spriteCount: 6,
-  },
-];
-
 export const NICHES: CarouselItem[] = [
   { name: 'LUMINÁRIAS DECORATIVAS', img: '/assets/niches/luminarias.webp', tag: '📈 MARKETPLACE' },
   { name: 'VEÍCULOS 3D', img: '/assets/niches/veiculos.webp', tag: '📈 MARKETPLACE' },
@@ -349,3 +304,55 @@ export const trackInitiateCheckout = (
     currency,
   });
 };
+
+const ALL_PAGE_IMAGE_URLS: string[] = Array.from(
+  new Set([
+    ...SELECTED_MODELS.map((m) => m.img),
+    ...SELECTED_MODELS_ROW2.map((m) => m.img),
+    ...SELECTED_MODELS_ROW3.map((m) => m.img),
+    ...NICHES.map((n) => n.img),
+    ...PROOF_IMAGES,
+    ...BONUSES.map((b) => b.img),
+    '/assets/area_membros_new_poster.webp',
+    ...TESTIMONIALS,
+    ...GALLERY_ROW1,
+    ...GALLERY_ROW2,
+    ...GALLERY_ROW3,
+    '/assets/plan_premium_bf.webp',
+    '/assets/garantia-14-dias.webp',
+  ])
+);
+
+let imagesPrewarmed = false;
+
+export const warmAllPageImages = () => {
+  if (imagesPrewarmed || typeof window === 'undefined') return;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
+  imagesPrewarmed = true;
+
+  const queue = ALL_PAGE_IMAGE_URLS.slice();
+  const CONCURRENCY = 6;
+
+  const pump = () => {
+    const next = queue.shift();
+    if (!next) return;
+    const img = new Image();
+    img.decoding = 'async';
+    const done = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(pump);
+      } else {
+        pump();
+      }
+    };
+    img.onload = done;
+    img.onerror = pump;
+    img.src = next;
+  };
+
+  for (let i = 0; i < Math.min(CONCURRENCY, queue.length); i++) {
+    pump();
+  }
+};
+
