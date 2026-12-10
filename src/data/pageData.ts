@@ -39,15 +39,15 @@ export const SELECTED_MODELS: CarouselItem[] = [
 ];
 
 export const SELECTED_MODELS_ROW2: CarouselItem[] = [
-  { name: 'LEGO BATMAN (DARK KNIGHT)', img: '/assets/lego/model_1.webp', tag: '📈 MAIS VENDIDO' },
-  { name: 'LEGO SUPERMAN', img: '/assets/lego/model_2.webp', tag: '🔥 POPULAR' },
-  { name: 'LEGO HOMEM-ARANHA', img: '/assets/lego/model_3.webp', tag: '📈 TREND GEEK' },
-  { name: 'LEGO HOMEM DE FERRO', img: '/assets/lego/model_4.webp', tag: '⭐ COLEÇÃO' },
-  { name: 'LEGO DARTH VADER', img: '/assets/lego/model_5.webp', tag: '⚔️ STAR WARS' },
-  { name: 'LEGO VENOM', img: '/assets/lego/model_6.webp', tag: '🔥 VILÃO' },
-  { name: 'LEGO O MÁSCARA', img: '/assets/lego/model_7.webp', tag: '🎭 CLÁSSICO' },
-  { name: 'LEGO ROBIN', img: '/assets/lego/model_8.webp', tag: '🎮 GEEK' },
-  { name: 'LEGO BATMAN CLÁSSICO', img: '/assets/lego/model_9.webp', tag: '🦇 DC COMICS' },
+  { name: 'URUBU FLAMENGO 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 0, spriteCount: 9 },
+  { name: 'GAVIÃO CORINTHIANS 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 1, spriteCount: 9 },
+  { name: 'PORCO PALMEIRAS 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 2, spriteCount: 9 },
+  { name: 'RAPOSÃO CRUZEIRO 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 3, spriteCount: 9 },
+  { name: 'CACHORRO BOTAFOGO 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 4, spriteCount: 9 },
+  { name: 'SANTO PAULO SPFC 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 5, spriteCount: 9 },
+  { name: 'GALO ATLÉTICO MG 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 6, spriteCount: 9 },
+  { name: 'TIGRE VILA NOVA 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 7, spriteCount: 9 },
+  { name: 'MOSQUETEIRO GRÊMIO 3D', img: '/assets/models/row2_collection.webp', tag: '⚽ FUTEBOL', spriteIndex: 8, spriteCount: 9 },
 ];
 
 export const SELECTED_MODELS_ROW3: CarouselItem[] = [
@@ -56,6 +56,21 @@ export const SELECTED_MODELS_ROW3: CarouselItem[] = [
   { name: 'CANECA GTA VI 3D', img: '/assets/row3/model_3.webp', tag: '🌴 GTA VI TREND' },
   { name: 'CANECA MINECRAFT TNT 3D', img: '/assets/row3/model_4.webp', tag: '⛏️ MINECRAFT' },
   { name: 'CANECA MORTAL KOMBAT 3D', img: '/assets/row3/model_5.webp', tag: '🐉 MORTAL KOMBAT' },
+];
+
+export const SELECTED_MODELS_ROW4: CarouselItem[] = [
+  { name: 'HULK AMIGURUMI 3D', img: '/assets/models/row4_collection.webp', tag: '🧶 AMIGURUMI', spriteIndex: 0, spriteCount: 12 },
+  { name: 'GOKU NUVEM AMIGURUMI 3D', img: '/assets/models/row4_collection.webp', tag: '🐉 DRAGON BALL', spriteIndex: 1, spriteCount: 12 },
+  { name: 'ITACHI AKATSUKI AMIGURUMI', img: '/assets/models/row4_collection.webp', tag: '🍥 NARUTO', spriteIndex: 2, spriteCount: 12 },
+  { name: 'MEWTWO POKÉMON 3D', img: '/assets/models/row4_collection.webp', tag: '⚡ POKÉMON', spriteIndex: 3, spriteCount: 12 },
+  { name: 'SCYTHER POKÉMON 3D', img: '/assets/models/row4_collection.webp', tag: '🍃 POKÉMON', spriteIndex: 4, spriteCount: 12 },
+  { name: 'PIKACHU STREETWEAR 3D', img: '/assets/models/row4_collection.webp', tag: '🔥 POPULAR', spriteIndex: 5, spriteCount: 12 },
+  { name: 'LUFFY GEAR 5 ONE PIECE', img: '/assets/models/row4_collection.webp', tag: '🏴‍☠️ ONE PIECE', spriteIndex: 6, spriteCount: 12 },
+  { name: 'NARUTO CHIBI 3D', img: '/assets/models/row4_collection.webp', tag: '🍥 ANIME', spriteIndex: 7, spriteCount: 12 },
+  { name: 'LOONEY TUNES MÁFIA 3D', img: '/assets/models/row4_collection.webp', tag: '🎩 COLEÇÃO', spriteIndex: 8, spriteCount: 12 },
+  { name: 'JAMES EQUIPE ROCKET', img: '/assets/models/row4_collection.webp', tag: '⚡ POKÉMON', spriteIndex: 9, spriteCount: 12 },
+  { name: 'JESSIE EQUIPE ROCKET', img: '/assets/models/row4_collection.webp', tag: '⚡ POKÉMON', spriteIndex: 10, spriteCount: 12 },
+  { name: 'GOGETA SSJ4 DRAGON BALL', img: '/assets/models/row4_collection.webp', tag: '🔥 DRAGON BALL', spriteIndex: 11, spriteCount: 12 },
 ];
 
 export const NICHES: CarouselItem[] = [
@@ -307,9 +322,11 @@ export const trackInitiateCheckout = (
 
 const ALL_PAGE_IMAGE_URLS: string[] = Array.from(
   new Set([
+    '/assets/models/card_bg.webp',
     ...SELECTED_MODELS.map((m) => m.img),
     ...SELECTED_MODELS_ROW2.map((m) => m.img),
     ...SELECTED_MODELS_ROW3.map((m) => m.img),
+    '/assets/models/row4_collection.webp',
     ...NICHES.map((n) => n.img),
     ...PROOF_IMAGES,
     ...BONUSES.map((b) => b.img),
@@ -332,21 +349,19 @@ export const warmAllPageImages = () => {
   imagesPrewarmed = true;
 
   const queue = ALL_PAGE_IMAGE_URLS.slice();
-  const CONCURRENCY = 6;
+  const CONCURRENCY = 10;
 
   const pump = () => {
     const next = queue.shift();
     if (!next) return;
     const img = new Image();
     img.decoding = 'async';
-    const done = () => {
+    img.onload = () => {
+      pump();
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(pump);
-      } else {
-        pump();
+        img.decode().catch(() => {});
       }
     };
-    img.onload = done;
     img.onerror = pump;
     img.src = next;
   };

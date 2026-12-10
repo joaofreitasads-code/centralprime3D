@@ -22,7 +22,7 @@ function useInViewport<T extends HTMLElement>(
     const el = ref.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const eagerTimer = !conn?.saveData
-      ? globalThis.setTimeout(() => setHasEntered(true), 380)
+      ? globalThis.setTimeout(() => setHasEntered(true), 120)
       : null;
 
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -326,7 +326,10 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
                   backgroundColor: '#1a1c1f',
                 }}
               >
-                <div className="relative aspect-square w-full overflow-hidden bg-neutral-900">
+                <div
+                  className="relative aspect-square w-full overflow-hidden bg-neutral-900 bg-cover bg-center"
+                  style={{ backgroundImage: "url('/assets/models/card_bg.webp')" }}
+                >
                   {isSprite ? (
                     <img
                       src={item.img}
@@ -336,7 +339,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
                       width={270 * spriteCount}
                       height={270}
                       referrerPolicy="no-referrer"
-                      className="absolute top-0 left-0 h-full max-w-none block select-none"
+                      className="absolute top-0 left-0 h-full max-w-none block select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]"
                       style={{
                         width: `${spriteCount * 100}%`,
                         transform: `translateX(-${((item.spriteIndex || 0) / spriteCount) * 100}%)`,
@@ -380,7 +383,7 @@ const MarqueeRow: React.FC<{
 }> = ({ images, direction, speedSeconds, labelPrefix }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { isVisible, hasEntered } = useInViewport(containerRef, '600px 0px');
-  const halfTrack = images.length < 10 ? [...images, ...images] : images;
+  const halfTrack = images.length < 8 ? [...images, ...images] : images;
   const fullTrack = [...halfTrack, ...halfTrack];
   const animationName = direction === 'left' ? 'marquee-left' : 'marquee-right';
 
@@ -530,13 +533,13 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
     const metaTimer = globalThis.setTimeout(() => {
       setPosterEager(true);
       setPreloadMode((prev) => (prev === 'none' ? 'metadata' : prev));
-    }, 500);
+    }, 120);
 
     const autoTimer = globalThis.setTimeout(() => {
       if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
         setPreloadMode('auto');
       }
-    }, 1200);
+    }, 380);
 
     return () => {
       globalThis.clearTimeout(metaTimer);

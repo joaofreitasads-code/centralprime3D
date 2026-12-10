@@ -3,6 +3,7 @@ import {
   SELECTED_MODELS,
   SELECTED_MODELS_ROW2,
   SELECTED_MODELS_ROW3,
+  SELECTED_MODELS_ROW4,
   NICHES,
   PROOF_IMAGES,
   BONUSES,
@@ -30,14 +31,10 @@ export default function App() {
   const heroVideoRef = React.useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    // Stage 1: warm video moov header immediately after first paint
-    const warmMetadata = () => setHeroPreload((prev) => (prev === 'none' ? 'metadata' : prev));
-    const idleId =
-      typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback(warmMetadata, { timeout: 180 })
-        : globalThis.setTimeout(warmMetadata, 60);
+    // Stage 1: warm video moov header immediately on mount
+    setHeroPreload((prev) => (prev === 'none' ? 'metadata' : prev));
 
-    // Stage 2: right after Hero paints, pre-buffer Hero video AND silently decode all page images so scrolling/clicking is instant
+    // Stage 2: right after Hero paints, pre-buffer Hero video AND silently decode all page images so everything is loaded immediately
     let bufferTimer: ReturnType<typeof setTimeout> | null = null;
     const startFullWarm = () => {
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -49,18 +46,13 @@ export default function App() {
         if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
           setHeroPreload('auto');
         }
-      }, 280);
+      }, 50);
     };
 
     const rafId = window.requestAnimationFrame(() => startFullWarm());
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      if (typeof window.requestIdleCallback === 'function' && typeof idleId === 'number') {
-        window.cancelIdleCallback(idleId);
-      } else {
-        globalThis.clearTimeout(idleId as ReturnType<typeof setTimeout>);
-      }
       if (bufferTimer) globalThis.clearTimeout(bufferTimer);
     };
   }, []);
@@ -314,10 +306,12 @@ export default function App() {
           <div className="mt-10 space-y-4">
             {/* Linha 1: Modelos Originais (sentido normal para a esquerda) */}
             <InfiniteMarquee items={SELECTED_MODELS} direction="left" speedSeconds={34} />
-            {/* Linha 2: Novos Modelos Lego (sentido para a direita para dinamismo visual) */}
+            {/* Linha 2: Mascotes Esportivos & Colecionáveis (sentido para a direita) */}
             <InfiniteMarquee items={SELECTED_MODELS_ROW2} direction="right" speedSeconds={34} />
             {/* Linha 3: Canecas Gamer Colecionáveis (sentido para a esquerda para dinamismo) */}
             <InfiniteMarquee items={SELECTED_MODELS_ROW3} direction="left" speedSeconds={32} />
+            {/* Linha 4: Novos Modelos Geek, Anime & Amigurumi (sentido para a direita) */}
+            <InfiniteMarquee items={SELECTED_MODELS_ROW4} direction="right" speedSeconds={38} />
           </div>
 
           <p className="mt-6 text-center text-white/70 max-w-2xl mx-auto text-sm md:text-base">
