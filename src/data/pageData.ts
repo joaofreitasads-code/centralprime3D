@@ -27,6 +27,14 @@ export const CHECKOUT_URLS = {
 };
 
 export const SELECTED_MODELS: CarouselItem[] = [
+  { name: "GOGETA SUPER SAIYAJIN 4 • DIORAMA", img: '/assets/models/new_gogeta.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "GOKU SSJ3 + DRAGÃO DOURADO • DIORAMA", img: '/assets/models/new_goku3.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "EZIO AUDITORE • ASSASSIN'S CREED", img: '/assets/models/new_ezio.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "NARUTO UZUMAKI • JUTSU CLONE DAS SOMBRAS", img: '/assets/models/new_naruto.webp', tag: '🆕 NOVO • STL ANIME' },
+  { name: "MEWTWO • POKÉMON", img: '/assets/models/new_mewtwo.webp', tag: '🆕 NOVO • POKÉMON STL' },
+  { name: "FREEZA • 3MF SEM AMS", img: '/assets/models/new_freeza.webp', tag: '🆕 NOVO • 3MF SEM AMS' },
+  { name: "BEERUS • 3MF MULTICOLOR", img: '/assets/models/new_beerus.webp', tag: '🆕 NOVO • 3MF MULTICOLOR' },
+  { name: "MAJIN BOO • DRAGON BALL Z", img: '/assets/models/new_boo.webp', tag: '🆕 NOVO • STL / DIORAMA' },
   { name: 'GOTENKS KID', img: '/assets/models/gotenks.webp', tag: '📈 MARKETPLACE' },
   { name: 'MOON KNIGHT', img: '/assets/models/moon_knight.webp', tag: '📈 MARKETPLACE' },
   { name: 'FLASH KNUCKLES', img: '/assets/models/flash_knuckles.webp', tag: '📈 MARKETPLACE' },
