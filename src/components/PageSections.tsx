@@ -13,17 +13,16 @@ import {
 /* Shared IntersectionObserver hook: pauses off-screen animations/timers AND pre-loads images 600px before scrolling into view */
 function useInViewport<T extends HTMLElement>(
   ref: React.RefObject<T | null>,
-  rootMargin: string = '600px 0px'
+  rootMargin: string = '900px 0px'
 ): { isVisible: boolean; hasEntered: boolean } {
   const [isVisible, setIsVisible] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const eagerTimer = !conn?.saveData
-      ? globalThis.setTimeout(() => setHasEntered(true), 120)
-      : null;
+    // Images only start loading when the section is near the viewport
+    // (no timer that forces every carousel to load right after mount).
+    const eagerTimer: ReturnType<typeof setTimeout> | null = null;
 
     if (!el || typeof IntersectionObserver === 'undefined') {
       setIsVisible(true);
@@ -84,7 +83,7 @@ export const Carousel: React.FC<CarouselProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const { isVisible, hasEntered } = useInViewport(containerRef, '600px 0px');
+  const { isVisible, hasEntered } = useInViewport(containerRef, '900px 0px');
 
   const scrollToIndex = useCallback((index: number) => {
     if (!trackRef.current) return;
@@ -291,7 +290,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
   speedSeconds = 28,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isVisible, hasEntered } = useInViewport(containerRef, '600px 0px');
+  const { isVisible, hasEntered } = useInViewport(containerRef, '900px 0px');
   const halfTrack = items.length < 9 ? [...items, ...items] : items;
   const duplicatedItems = [...halfTrack, ...halfTrack];
   const animationName = direction === 'left' ? 'marquee-left' : 'marquee-right';
@@ -382,7 +381,7 @@ const MarqueeRow: React.FC<{
   labelPrefix: string;
 }> = ({ images, direction, speedSeconds, labelPrefix }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isVisible, hasEntered } = useInViewport(containerRef, '600px 0px');
+  const { isVisible, hasEntered } = useInViewport(containerRef, '900px 0px');
   const halfTrack = images.length < 8 ? [...images, ...images] : images;
   const fullTrack = [...halfTrack, ...halfTrack];
   const animationName = direction === 'left' ? 'marquee-left' : 'marquee-right';
@@ -647,7 +646,7 @@ export const TestimonialsCarousel: React.FC<TestimonialsCarouselProps> = ({
   autoPlayInterval = 5000,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isVisible, hasEntered } = useInViewport(containerRef, '600px 0px');
+  const { isVisible, hasEntered } = useInViewport(containerRef, '900px 0px');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);

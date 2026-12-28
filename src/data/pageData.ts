@@ -27,6 +27,14 @@ export const CHECKOUT_URLS = {
 };
 
 export const SELECTED_MODELS: CarouselItem[] = [
+  { name: "GOGETA SUPER SAIYAJIN 4 • DIORAMA", img: '/assets/models/new_gogeta.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "GOKU SSJ3 + DRAGÃO DOURADO • DIORAMA", img: '/assets/models/new_goku3.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "EZIO AUDITORE • ASSASSIN'S CREED", img: '/assets/models/new_ezio.webp', tag: '🆕 NOVO • STL DIORAMA' },
+  { name: "NARUTO UZUMAKI • JUTSU CLONE DAS SOMBRAS", img: '/assets/models/new_naruto.webp', tag: '🆕 NOVO • STL ANIME' },
+  { name: "MEWTWO • POKÉMON", img: '/assets/models/new_mewtwo.webp', tag: '🆕 NOVO • POKÉMON STL' },
+  { name: "FREEZA • 3MF SEM AMS", img: '/assets/models/new_freeza.webp', tag: '🆕 NOVO • 3MF SEM AMS' },
+  { name: "BEERUS • 3MF MULTICOLOR", img: '/assets/models/new_beerus.webp', tag: '🆕 NOVO • 3MF MULTICOLOR' },
+  { name: "MAJIN BOO • DRAGON BALL Z", img: '/assets/models/new_boo.webp', tag: '🆕 NOVO • STL / DIORAMA' },
   { name: 'GOTENKS KID', img: '/assets/models/gotenks.webp', tag: '📈 MARKETPLACE' },
   { name: 'MOON KNIGHT', img: '/assets/models/moon_knight.webp', tag: '📈 MARKETPLACE' },
   { name: 'FLASH KNUCKLES', img: '/assets/models/flash_knuckles.webp', tag: '📈 MARKETPLACE' },
@@ -95,37 +103,60 @@ export const PROOF_IMAGES = [
 ];
 
 export const GALLERY_ROW1 = [
-  '/assets/gallery/c1_1.webp',
-  '/assets/gallery/c1_2.webp',
-  '/assets/gallery/c1_3.webp',
-  '/assets/gallery/c1_4.webp',
-  '/assets/gallery/c1_5.webp',
-  '/assets/gallery/c1_6.webp',
-  '/assets/gallery/c1_7.webp',
+  '/assets/gallery/g_popeye.webp',
+  '/assets/gallery/g_rick.webp',
+  '/assets/gallery/g_lucy.webp',
+  '/assets/gallery/g_itachi.webp',
+  '/assets/gallery/g_pennywise.webp',
+  '/assets/gallery/g_nezuko.webp',
+  '/assets/gallery/g_daffy.webp',
+  '/assets/gallery/g_yamcha.webp',
+  '/assets/gallery/g_broly.webp',
+  '/assets/gallery/g_capamerica.webp',
+  '/assets/gallery/g_vader.webp',
+  '/assets/gallery/g_gatinha.webp',
+  '/assets/gallery/g_cooler.webp',
+  '/assets/gallery/g_piccolo_bust.webp',
+  '/assets/gallery/g_goku_ui.webp',
+  '/assets/gallery/g_goku_instinto.webp',
 ];
 
 export const GALLERY_ROW2 = [
-  '/assets/gallery/c2_1.webp',
-  '/assets/gallery/c2_2.webp',
-  '/assets/gallery/c2_3.webp',
-  '/assets/gallery/c2_4.webp',
-  '/assets/gallery/c2_5.webp',
-  '/assets/gallery/c2_6.webp',
-  '/assets/gallery/c2_7.webp',
-  '/assets/gallery/c2_8.webp',
-  '/assets/gallery/c2_9.webp',
-  '/assets/gallery/c2_10.webp',
+  '/assets/gallery/g_spiderman.webp',
+  '/assets/gallery/g_batman.webp',
+  '/assets/gallery/g_deadpool.webp',
+  '/assets/gallery/g_venom.webp',
+  '/assets/gallery/g_luffy.webp',
+  '/assets/gallery/g_funko.webp',
+  '/assets/gallery/g_bugs.webp',
+  '/assets/gallery/g_roshi.webp',
+  '/assets/gallery/g_goku5.webp',
+  '/assets/gallery/g_batman_azul.webp',
+  '/assets/gallery/g_hunk.webp',
+  '/assets/gallery/g_scooby.webp',
+  '/assets/gallery/g_spiderman2.webp',
+  '/assets/gallery/g_trunks.webp',
+  '/assets/gallery/g_suporte_vegeta.webp',
+  '/assets/gallery/g_vegeta_fp.webp',
 ];
 
 export const GALLERY_ROW3 = [
-  '/assets/gallery/c3_1.webp',
-  '/assets/gallery/c3_2.webp',
-  '/assets/gallery/c3_3.webp',
-  '/assets/gallery/c3_4.webp',
-  '/assets/gallery/c3_5.webp',
-  '/assets/gallery/c3_6.webp',
-  '/assets/gallery/c3_7.webp',
-  '/assets/gallery/c3_8.webp',
+  '/assets/gallery/g_wolverine.webp',
+  '/assets/gallery/g_chibi_roxo.webp',
+  '/assets/gallery/g_pain.webp',
+  '/assets/gallery/g_saintseiya.webp',
+  '/assets/gallery/g_jujutsu.webp',
+  '/assets/gallery/g_woody.webp',
+  '/assets/gallery/g_crash.webp',
+  '/assets/gallery/g_kuririn.webp',
+  '/assets/gallery/g_loki.webp',
+  '/assets/gallery/g_harley.webp',
+  '/assets/gallery/g_tubarao.webp',
+  '/assets/gallery/g_leon.webp',
+  '/assets/gallery/g_jin.webp',
+  '/assets/gallery/g_kidgoku.webp',
+  '/assets/gallery/g_suporte_piccolo.webp',
+  '/assets/gallery/g_mickey.webp',
 ];
 
 export const BONUSES: BonusItem[] = [
@@ -332,9 +363,6 @@ const ALL_PAGE_IMAGE_URLS: string[] = Array.from(
     ...BONUSES.map((b) => b.img),
     '/assets/area_membros_new_poster.webp',
     ...TESTIMONIALS,
-    ...GALLERY_ROW1,
-    ...GALLERY_ROW2,
-    ...GALLERY_ROW3,
     '/assets/plan_premium_bf.webp',
     '/assets/garantia-14-dias.webp',
   ])
@@ -349,7 +377,7 @@ export const warmAllPageImages = () => {
   imagesPrewarmed = true;
 
   const queue = ALL_PAGE_IMAGE_URLS.slice();
-  const CONCURRENCY = 10;
+  const CONCURRENCY = 4;
 
   const pump = () => {
     const next = queue.shift();
