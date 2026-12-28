@@ -582,6 +582,10 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
     >
       <video
         ref={videoRef}
+        controlsList="nodownload noremoteplayback noplaybackrate"
+        disablePictureInPicture
+        disableRemotePlayback
+        onContextMenu={(e) => e.preventDefault()}
         src={preloadMode !== 'none' || hasStarted ? src : undefined}
         title={title}
         controls={hasStarted}
