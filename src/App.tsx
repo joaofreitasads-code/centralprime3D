@@ -165,6 +165,10 @@ export default function App() {
             >
               <video
                 ref={heroVideoRef}
+                controlsList="nodownload noremoteplayback noplaybackrate"
+                disablePictureInPicture
+                disableRemotePlayback
+                onContextMenu={(e) => e.preventDefault()}
                 src={heroPreload !== 'none' || heroVideoStarted ? '/assets/hero_vsl.mp4' : undefined}
                 title="Vídeo de apresentação da Central Prime 3D"
                 controls={heroVideoStarted}

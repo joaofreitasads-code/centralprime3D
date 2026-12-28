@@ -2,6 +2,14 @@
 <html lang="pt-BR" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <!-- Domain lock: copies of this page served from other domains are sent to the official site -->
+    <script>
+      (function () {
+        var h = location.hostname;
+        var ok = h === 'centralprime3d.com' || h === 'www.centralprime3d.com' || h === 'localhost' || h === '127.0.0.1';
+        if (!ok) { location.replace('https://centralprime3d.com/'); }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <title>Central Prime 3D™ — Modelos STL para vender</title>
