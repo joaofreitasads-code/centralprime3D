@@ -534,15 +534,8 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
       setPreloadMode((prev) => (prev === 'none' ? 'metadata' : prev));
     }, 120);
 
-    const autoTimer = globalThis.setTimeout(() => {
-      if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
-        setPreloadMode('auto');
-      }
-    }, 380);
-
     return () => {
       globalThis.clearTimeout(metaTimer);
-      globalThis.clearTimeout(autoTimer);
     };
   }, []);
 
@@ -582,7 +575,7 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
       ref={containerRef}
       className="mt-8 w-[calc(100%+1rem)] -mx-2 sm:w-full sm:mx-0 rounded-2xl overflow-hidden shadow-2xl relative group bg-neutral-950"
       style={{
-        aspectRatio: '854 / 480',
+        aspectRatio: '16 / 9',
         border: '2px solid #00ff66',
         boxShadow: '0 0 45px rgba(0, 255, 102, 0.45), 0 0 15px rgba(0, 255, 102, 0.3)',
       }}
@@ -615,8 +608,8 @@ export const VideoTourPlayer: React.FC<VideoTourPlayerProps> = ({ src, poster, t
             alt={title}
             loading={posterEager ? 'eager' : 'lazy'}
             decoding="async"
-            width="854"
-            height="480"
+            width="960"
+            height="540"
             className="absolute inset-0 w-full h-full object-cover block"
           />
           <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
