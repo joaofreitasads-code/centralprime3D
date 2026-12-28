@@ -103,37 +103,38 @@ export const PROOF_IMAGES = [
 ];
 
 export const GALLERY_ROW1 = [
-  '/assets/gallery/c1_1.webp',
-  '/assets/gallery/c1_2.webp',
-  '/assets/gallery/c1_3.webp',
-  '/assets/gallery/c1_4.webp',
-  '/assets/gallery/c1_5.webp',
-  '/assets/gallery/c1_6.webp',
-  '/assets/gallery/c1_7.webp',
+  '/assets/gallery/g_popeye.webp',
+  '/assets/gallery/g_rick.webp',
+  '/assets/gallery/g_lucy.webp',
+  '/assets/gallery/g_itachi.webp',
+  '/assets/gallery/g_pennywise.webp',
+  '/assets/gallery/g_nezuko.webp',
+  '/assets/gallery/g_daffy.webp',
+  '/assets/gallery/g_yamcha.webp',
+  '/assets/gallery/g_broly.webp',
 ];
 
 export const GALLERY_ROW2 = [
-  '/assets/gallery/c2_1.webp',
-  '/assets/gallery/c2_2.webp',
-  '/assets/gallery/c2_3.webp',
-  '/assets/gallery/c2_4.webp',
-  '/assets/gallery/c2_5.webp',
-  '/assets/gallery/c2_6.webp',
-  '/assets/gallery/c2_7.webp',
-  '/assets/gallery/c2_8.webp',
-  '/assets/gallery/c2_9.webp',
-  '/assets/gallery/c2_10.webp',
+  '/assets/gallery/g_spiderman.webp',
+  '/assets/gallery/g_batman.webp',
+  '/assets/gallery/g_deadpool.webp',
+  '/assets/gallery/g_venom.webp',
+  '/assets/gallery/g_luffy.webp',
+  '/assets/gallery/g_funko.webp',
+  '/assets/gallery/g_bugs.webp',
+  '/assets/gallery/g_roshi.webp',
+  '/assets/gallery/g_goku5.webp',
 ];
 
 export const GALLERY_ROW3 = [
-  '/assets/gallery/c3_1.webp',
-  '/assets/gallery/c3_2.webp',
-  '/assets/gallery/c3_3.webp',
-  '/assets/gallery/c3_4.webp',
-  '/assets/gallery/c3_5.webp',
-  '/assets/gallery/c3_6.webp',
-  '/assets/gallery/c3_7.webp',
-  '/assets/gallery/c3_8.webp',
+  '/assets/gallery/g_wolverine.webp',
+  '/assets/gallery/g_chibi_roxo.webp',
+  '/assets/gallery/g_pain.webp',
+  '/assets/gallery/g_saintseiya.webp',
+  '/assets/gallery/g_jujutsu.webp',
+  '/assets/gallery/g_woody.webp',
+  '/assets/gallery/g_crash.webp',
+  '/assets/gallery/g_kuririn.webp',
 ];
 
 export const BONUSES: BonusItem[] = [
