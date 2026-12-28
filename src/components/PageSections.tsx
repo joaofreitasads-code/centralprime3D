@@ -930,7 +930,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
                 decoding="async"
                 width="700"
                 height="547"
-                className="w-full max-w-[310px] h-auto object-contain rounded-xl border border-white/10"
+                className="w-[calc(100%+1.5rem)] max-w-none -mx-3 h-auto object-contain rounded-xl border border-white/10"
               />
             </div>
 
@@ -1021,7 +1021,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               decoding="async"
               width="700"
               height="547"
-              className="w-full max-w-[330px] h-auto object-contain rounded-xl border border-white/10"
+              className="w-[calc(100%+1.5rem)] max-w-none -mx-3 h-auto object-contain rounded-xl border border-white/10"
             />
           </div>
 
@@ -1140,7 +1140,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
                 decoding="async"
                 width="700"
                 height="547"
-                className="w-full max-w-[310px] h-auto object-contain rounded-xl border border-white/10"
+                className="w-[calc(100%+1.5rem)] max-w-none -mx-3 h-auto object-contain rounded-xl border border-white/10"
               />
             </div>
 
