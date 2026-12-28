@@ -112,6 +112,13 @@ export const GALLERY_ROW1 = [
   '/assets/gallery/g_daffy.webp',
   '/assets/gallery/g_yamcha.webp',
   '/assets/gallery/g_broly.webp',
+  '/assets/gallery/g_capamerica.webp',
+  '/assets/gallery/g_vader.webp',
+  '/assets/gallery/g_gatinha.webp',
+  '/assets/gallery/g_cooler.webp',
+  '/assets/gallery/g_piccolo_bust.webp',
+  '/assets/gallery/g_goku_ui.webp',
+  '/assets/gallery/g_goku_instinto.webp',
 ];
 
 export const GALLERY_ROW2 = [
@@ -124,6 +131,13 @@ export const GALLERY_ROW2 = [
   '/assets/gallery/g_bugs.webp',
   '/assets/gallery/g_roshi.webp',
   '/assets/gallery/g_goku5.webp',
+  '/assets/gallery/g_batman_azul.webp',
+  '/assets/gallery/g_hunk.webp',
+  '/assets/gallery/g_scooby.webp',
+  '/assets/gallery/g_spiderman2.webp',
+  '/assets/gallery/g_trunks.webp',
+  '/assets/gallery/g_suporte_vegeta.webp',
+  '/assets/gallery/g_vegeta_fp.webp',
 ];
 
 export const GALLERY_ROW3 = [
@@ -135,6 +149,14 @@ export const GALLERY_ROW3 = [
   '/assets/gallery/g_woody.webp',
   '/assets/gallery/g_crash.webp',
   '/assets/gallery/g_kuririn.webp',
+  '/assets/gallery/g_loki.webp',
+  '/assets/gallery/g_harley.webp',
+  '/assets/gallery/g_tubarao.webp',
+  '/assets/gallery/g_leon.webp',
+  '/assets/gallery/g_jin.webp',
+  '/assets/gallery/g_kidgoku.webp',
+  '/assets/gallery/g_suporte_piccolo.webp',
+  '/assets/gallery/g_mickey.webp',
 ];
 
 export const BONUSES: BonusItem[] = [
@@ -341,9 +363,6 @@ const ALL_PAGE_IMAGE_URLS: string[] = Array.from(
     ...BONUSES.map((b) => b.img),
     '/assets/area_membros_new_poster.webp',
     ...TESTIMONIALS,
-    ...GALLERY_ROW1,
-    ...GALLERY_ROW2,
-    ...GALLERY_ROW3,
     '/assets/plan_premium_bf.webp',
     '/assets/garantia-14-dias.webp',
   ])
@@ -358,7 +377,7 @@ export const warmAllPageImages = () => {
   imagesPrewarmed = true;
 
   const queue = ALL_PAGE_IMAGE_URLS.slice();
-  const CONCURRENCY = 10;
+  const CONCURRENCY = 4;
 
   const pump = () => {
     const next = queue.shift();

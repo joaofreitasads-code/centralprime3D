@@ -40,13 +40,24 @@ export default function App() {
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       if (conn?.saveData) return;
 
-      bufferTimer = globalThis.setTimeout(() => {
+      // Wait until the first paint is fully done (window load) and the browser is idle,
+      // so the warm-up never competes with above-the-fold content.
+      const run = () => {
         setPageAssetsWarm(true);
         warmAllPageImages();
         if (conn?.effectiveType !== '2g' && conn?.effectiveType !== 'slow-2g') {
-          setHeroPreload('auto');
+          bufferTimer = globalThis.setTimeout(() => setHeroPreload('auto'), 2500);
         }
-      }, 50);
+      };
+      const schedule = () => {
+        if ('requestIdleCallback' in window) {
+          (window as Window & { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback(run, { timeout: 3000 });
+        } else {
+          bufferTimer = globalThis.setTimeout(run, 1200);
+        }
+      };
+      if (document.readyState === 'complete') schedule();
+      else window.addEventListener('load', schedule, { once: true });
     };
 
     const rafId = window.requestAnimationFrame(() => startFullWarm());
