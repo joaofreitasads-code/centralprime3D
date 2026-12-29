@@ -107,7 +107,7 @@ export default function App() {
           }}
         >
           <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
-            🔥🎄 DESCONTO DE NATAL E ANO NOVO: TODO O SITE COM 40% OFF POR TEMPO LIMITADO! 🎄🔥
+            🔥🎆 DESCONTO DE ANO NOVO: TODO O SITE COM 50% OFF POR TEMPO ILIMITADO! 🎆🔥
           </span>
         </a>
 
