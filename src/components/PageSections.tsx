@@ -8,6 +8,7 @@ import {
   GALLERY_ROW2,
   GALLERY_ROW3,
   trackInitiateCheckout,
+  TODAY_BR,
 } from '../data/pageData';
 
 /* Shared IntersectionObserver hook: pauses off-screen animations/timers AND pre-loads images 600px before scrolling into view */
@@ -910,7 +911,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
             }}
           >
-            🎆 DESCONTO HOJE 2027 • 46% OFF
+            🎆 HOJE {TODAY_BR} • 46% OFF
           </div>
 
           <div>
@@ -998,7 +999,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(0, 255, 102, 0.7)',
             }}
           >
-            🎆 DESCONTO HOJE 2027 • 46% OFF
+            🎆 HOJE {TODAY_BR} • 46% OFF
           </div>
 
           <div className="text-center mt-2">
@@ -1033,7 +1034,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
             }}
           >
             <div className="inline-block mb-1.5 px-2.5 py-0.5 rounded bg-[#00ff66] text-black text-[10px] font-black uppercase tracking-wider">
-              PREÇO DE HOJE 2027 • 46% OFF
+              PREÇO DE HOJE {TODAY_BR} • 46% OFF
             </div>
             <div className="text-xs line-through text-white/50 font-semibold">
               De R$ 96,50 por apenas
@@ -1120,7 +1121,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
             }}
           >
-            🎆 DESCONTO HOJE 2027 • 46% OFF
+            🎆 HOJE {TODAY_BR} • 46% OFF
           </div>
 
           <div>
