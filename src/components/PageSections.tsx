@@ -910,7 +910,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
             }}
           >
-            🎆 ANO NOVO • 50% OFF
+            🎆 DESCONTO HOJE 2027 • 46% OFF
           </div>
 
           <div>
@@ -998,7 +998,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(0, 255, 102, 0.7)',
             }}
           >
-            🎆 ANO NOVO • 50% OFF
+            🎆 DESCONTO HOJE 2027 • 46% OFF
           </div>
 
           <div className="text-center mt-2">
@@ -1033,7 +1033,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
             }}
           >
             <div className="inline-block mb-1.5 px-2.5 py-0.5 rounded bg-[#00ff66] text-black text-[10px] font-black uppercase tracking-wider">
-              PREÇO DE ANO NOVO • 50% OFF
+              PREÇO DE HOJE 2027 • 46% OFF
             </div>
             <div className="text-xs line-through text-white/50 font-semibold">
               De R$ 96,50 por apenas
@@ -1043,7 +1043,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
                 <span className="text-xl font-extrabold mr-1 text-white">R$</span>57,90
               </span>
               <span className="px-2 py-0.5 rounded-md border border-[#00ff66]/70 bg-[#00ff66]/15 text-[#6effa8] text-xs font-black uppercase tracking-wide">
-                50% OFF
+                46% OFF
               </span>
             </div>
             <div className="text-[11px] text-white/70 mt-1">
@@ -1120,7 +1120,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenBasicModal
               boxShadow: '0 0 22px rgba(239, 68, 68, 0.7)',
             }}
           >
-            🎆 ANO NOVO • 50% OFF
+            🎆 DESCONTO HOJE 2027 • 46% OFF
           </div>
 
           <div>

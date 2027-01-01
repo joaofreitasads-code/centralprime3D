@@ -107,7 +107,7 @@ export default function App() {
           }}
         >
           <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
-            🔥🎆 DESCONTO DE ANO NOVO: TODO O SITE COM 50% OFF POR TEMPO ILIMITADO! 🎆🔥
+            🔥🎆 DESCONTO DE HOJE 2027: TODO O SITE COM 46% OFF POR TEMPO ILIMITADO! 🎆🔥
           </span>
         </a>
 
