@@ -418,3 +418,11 @@ export const warmAllPageImages = () => {
   }
 };
 
+
+// Data de hoje (fuso de Brasília), ex.: "01/01/2027". Muda sozinha todo dia.
+export const TODAY_BR: string = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+}).format(new Date());
